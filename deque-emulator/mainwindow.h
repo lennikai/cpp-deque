@@ -2,7 +2,6 @@
 
 #include <QMainWindow>
 #include <QStringListModel>
-#include <QListWidgetItem>
 #include <random>
 
 #include "model.h"

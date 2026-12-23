@@ -5,28 +5,21 @@
 template<class T, class Comp>
 std::deque<T> Merge(const std::deque<T>& half1, const std::deque<T>& half2, const Comp& comparator) {
     std::deque<T> res;
-    std::size_t i = 0;
-    std::size_t j = 0;
+    auto it1 = half1.begin();
+    auto it2 = half2.begin();
 
-    while (i < half1.size() && j < half2.size()) {
-        if (comparator(half1[i], half2[j])) {
-            res.push_back(half1[i]);
-            ++i;
+    while (it1 != half1.end() && it2 != half2.end()) {
+        if (comparator(*it1, *it2)) {
+            res.push_back(*it1);
+            ++it1;
         } else {
-            res.push_back(half2[j]);
-            ++j;
+            res.push_back(*it2);
+            ++it2;
         }
     }
 
-    while (i < half1.size()) {
-        res.push_back(half1[i]);
-        ++i;
-    }
-
-    while (j < half2.size()) {
-        res.push_back(half2[j]);
-        ++j;
-    }
+    res.insert(res.end(), it1, half1.end());
+    res.insert(res.end(), it2, half2.end());
 
     return res;
 }

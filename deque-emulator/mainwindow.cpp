@@ -2,19 +2,18 @@
 #include "ui_mainwindow.h"
 #include "algo.h"
 
-#include <QMessageBox>
-#include <QFileDialog>
-#include <QFile>
-#include <QTextStream>
 #include <QIntValidator>
 #include <algorithm>
+#include <functional>
+
+constexpr int kMaxDequeSize = 1000;
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow) {
     ui->setupUi(this);
 
-    ui->txt_size->setValidator(new QIntValidator(0, 1000, this));
+    ui->txt_size->setValidator(new QIntValidator(0, kMaxDequeSize, this));
 
     ApplyModel();
 }
@@ -25,7 +24,6 @@ MainWindow::~MainWindow() {
 
 void MainWindow::ApplyModel() {
     const auto& deq = deque_model_.items;
-    const auto iter = deque_model_.iterator;
 
     ui->list_widget->clear();
 
@@ -39,7 +37,6 @@ void MainWindow::ApplyModel() {
     }
     ui->list_widget->addItem("end");
 
-    deque_model_.iterator = iter;
     ApplyIterator();
 }
 
@@ -138,14 +135,7 @@ void MainWindow::on_btn_max_element_clicked() {
 }
 
 void MainWindow::on_btn_merge_sort_clicked() {
-    auto comparator = [](const std::string& a, const std::string& b) {
-        return QString::compare(
-                   QString::fromStdString(a),
-                   QString::fromStdString(b),
-                   Qt::CaseSensitive) < 0;
-    };
-
-    deque_model_.items = MergeSort(deque_model_.items, comparator);
+    deque_model_.items = MergeSort(deque_model_.items, std::less{});
     deque_model_.iterator = deque_model_.items.begin();
     ApplyModel();
 }
@@ -203,11 +193,10 @@ void MainWindow::on_btn_unique_clicked() {
     auto new_end = std::unique(deq.begin(), deq.end());
     if (new_end != deq.end()) {
         if (deque_model_.iterator >= new_end) {
-            deq.erase(new_end, deq.end());
             deque_model_.iterator = deq.begin();
-        } else {
-            deq.erase(new_end, deq.end());
         }
+
+        deq.erase(new_end, deq.end());
     }
 
     ApplyModel();
@@ -236,14 +225,14 @@ void MainWindow::on_btn_insert_clicked() {
 void MainWindow::on_btn_dec_iterator_clicked() {
     if (deque_model_.iterator == deque_model_.items.begin()) { return; }
 
-    deque_model_.iterator--;
+    --deque_model_.iterator;
     ApplyIterator();
 }
 
 void MainWindow::on_btn_inc_iterator_clicked() {
     if (deque_model_.iterator == deque_model_.items.end()) { return; }
 
-    deque_model_.iterator++;
+    ++deque_model_.iterator;
     ApplyIterator();
 }
 
